@@ -40,12 +40,26 @@ const config: HardhatUserConfig = {
 		},
 	},
 
-	// Optional: Add Etherscan verification config
+	// Etherscan verification config with API V2
 	etherscan: {
 		apiKey: {
-			'eth-sepolia': process.env.ETHERSCAN_API_KEY || '',
+			'eth-sepolia': process.env.ARBISCAN_API_KEY || '',
 			'arb-sepolia': process.env.ARBISCAN_API_KEY || '',
+			arbitrumSepolia: process.env.ARBISCAN_API_KEY || '',
 		},
+		customChains: [
+			{
+				network: 'arb-sepolia',
+				chainId: 421614,
+				urls: {
+					apiURL: 'https://api.etherscan.io/v2/api?chainid=421614',
+					browserURL: 'https://sepolia.arbiscan.io',
+				},
+			},
+		],
+	},
+	sourcify: {
+		enabled: false,
 	},
 }
 
