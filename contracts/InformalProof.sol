@@ -74,6 +74,7 @@ contract InformalProof {
      */
     function registerWorker() external {
         registeredWorkers[msg.sender] = true;
+        lastResetTimestamp[msg.sender] = block.timestamp; // Initialize to prevent immediate reset
         emit WorkerRegistered(msg.sender);
     }
 
