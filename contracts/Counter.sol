@@ -41,15 +41,19 @@ contract Counter {
         FHE.allowSender(count);
     }
 
-    function decryptCounter() public {
-        FHE.decrypt(count);
-    }
+    // NOTE: Decryption functions removed in CoFHE 0.4.0
+    // In the new version, decryption is handled differently via async callbacks
+    // See: https://cofhe-docs.fhenix.zone for updated decryption patterns
 
-    function getDecryptedValue() external view returns(uint256) {
-        (uint256 value, bool decrypted) = FHE.getDecryptResultSafe(count);
-        if (!decrypted)
-            revert("Value is not ready");
+    // function decryptCounter() public {
+    //     FHE.decrypt(count);
+    // }
 
-        return value;
-    }    
+    // function getDecryptedValue() external view returns(uint256) {
+    //     (uint256 value, bool decrypted) = FHE.getDecryptResultSafe(count);
+    //     if (!decrypted)
+    //         revert("Value is not ready");
+    //
+    //     return value;
+    // }    
 }

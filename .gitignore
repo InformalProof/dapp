@@ -1,20 +1,13 @@
 node_modules
 .env
-CLAUDE.md
+coverage
+coverage.json
+typechain
+typechain-types
 
 # Hardhat files
-/cache
-/artifacts
+cache
+artifacts
 
-# TypeChain files
-/typechain
-/typechain-types
-
-# solidity-coverage files
-/coverage
-/coverage.json
-
-# Hardhat Ignition default folder for deployments against a local node
-ignition/deployments/chain-31337
-deployments/arb-sepolia.json
-deployments/eth-sepolia.json
+# TypeScript
+*.tsbuildinfo

@@ -2,7 +2,7 @@ import { task } from 'hardhat/config'
 import { HardhatRuntimeEnvironment } from 'hardhat/types'
 import { Counter } from '../typechain-types'
 import { cofhejs, Encryptable, EncryptStep } from 'cofhejs/node'
-import { cofhejs_initializeWithHardhatSigner } from 'cofhe-hardhat-plugin'
+import { cofhejs_initializeWithHardhatSigner } from '@cofhe/hardhat-plugin'
 import { getDeployment } from './utils'
 
 // Task to reset the counter with an encrypted input

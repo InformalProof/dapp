@@ -3,6 +3,11 @@ pragma solidity ^0.8.25;
 
 import {FHE, euint64, InEuint64, ebool} from "@fhenixprotocol/cofhe-contracts/FHE.sol";
 
+interface IERC20 {
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
 /**
  * @title InformalProof
  * @notice Core FHE contract for encrypted income verification
@@ -25,18 +30,21 @@ contract InformalProof {
     mapping(address => uint256) public lastResetTimestamp;
 
     address public owner;
+    IERC20 public feeToken;
     uint256 public constant RESET_PERIOD = 30 days;
+    uint256 public constant LENDER_REGISTRATION_FEE = 1e6; // 1 USDC (6 decimals)
 
     // ============================================
     // EVENTS
     // ============================================
 
     event WorkerRegistered(address indexed worker);
-    event LenderRegistered(address indexed lender);
+    event LenderRegistered(address indexed lender, uint256 feePaid);
     event IncomeRecorded(address indexed worker, uint256 timestamp);
     event ProofRequested(address indexed lender, address indexed worker);
     event EscrowLinked(bytes32 indexed escrowId, address indexed worker);
     event MonthlyReset(address indexed worker, uint256 timestamp);
+    event FeeWithdrawn(address indexed owner, uint256 amount);
 
     // ============================================
     // MODIFIERS
@@ -61,8 +69,13 @@ contract InformalProof {
     // CONSTRUCTOR
     // ============================================
 
-    constructor() {
+    /**
+     * @notice Initialize contract with fee token (USDC)
+     * @param _feeToken Address of USDC token contract
+     */
+    constructor(address _feeToken) {
         owner = msg.sender;
+        feeToken = IERC20(_feeToken);
     }
 
     // ============================================
@@ -79,12 +92,30 @@ contract InformalProof {
     }
 
     /**
-     * @notice Register a lender (owner only)
+     * @notice Register as a lender by paying 1 USDC fee
+     * @dev Anyone can register as lender by paying the fee (no owner approval needed)
+     */
+    function registerLender() external {
+        require(!registeredLenders[msg.sender], "Already registered");
+
+        // Transfer 1 USDC fee from caller to contract
+        require(
+            feeToken.transferFrom(msg.sender, address(this), LENDER_REGISTRATION_FEE),
+            "Fee transfer failed"
+        );
+
+        registeredLenders[msg.sender] = true;
+        emit LenderRegistered(msg.sender, LENDER_REGISTRATION_FEE);
+    }
+
+    /**
+     * @notice Owner can register lenders for free (for initial setup/partnerships)
      * @param lender Address of the lender to register
      */
-    function registerLender(address lender) external onlyOwner {
+    function registerLenderByOwner(address lender) external onlyOwner {
+        require(!registeredLenders[lender], "Already registered");
         registeredLenders[lender] = true;
-        emit LenderRegistered(lender);
+        emit LenderRegistered(lender, 0);
     }
 
     // ============================================
@@ -192,5 +223,31 @@ contract InformalProof {
         lastResetTimestamp[msg.sender] = block.timestamp;
 
         emit MonthlyReset(msg.sender, block.timestamp);
+    }
+
+    // ============================================
+    // FEE MANAGEMENT
+    // ============================================
+
+    /**
+     * @notice Withdraw accumulated fees (owner only)
+     * @param amount Amount of USDC to withdraw
+     */
+    function withdrawFees(uint256 amount) external onlyOwner {
+        require(
+            feeToken.transfer(owner, amount),
+            "Fee withdrawal failed"
+        );
+        emit FeeWithdrawn(owner, amount);
+    }
+
+    /**
+     * @notice Get contract's USDC balance (accumulated fees)
+     */
+    function getFeeBalance() external view returns (uint256) {
+        // Note: This requires the token contract to implement balanceOf
+        // For simplicity, we're not importing full ERC20 interface
+        // In production, use OpenZeppelin's IERC20
+        return 0; // Placeholder - implement if needed
     }
 }

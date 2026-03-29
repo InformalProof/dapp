@@ -1,7 +1,7 @@
 import { HardhatUserConfig } from 'hardhat/config'
 import '@nomicfoundation/hardhat-toolbox'
 import '@nomicfoundation/hardhat-ethers'
-import 'cofhe-hardhat-plugin'
+import '@cofhe/hardhat-plugin'
 import * as dotenv from 'dotenv'
 import './tasks'
 
@@ -12,6 +12,7 @@ const config: HardhatUserConfig = {
 		version: '0.8.25',
 		settings: {
 			evmVersion: 'cancun',
+			optimizer: { enabled: true, runs: 200 }
 		},
 	},
 	defaultNetwork: 'hardhat',
@@ -40,19 +41,15 @@ const config: HardhatUserConfig = {
 		},
 	},
 
-	// Etherscan verification config with API V2
+	// Etherscan verification config - Using V2 API (single API key)
 	etherscan: {
-		apiKey: {
-			'eth-sepolia': process.env.ARBISCAN_API_KEY || '',
-			'arb-sepolia': process.env.ARBISCAN_API_KEY || '',
-			arbitrumSepolia: process.env.ARBISCAN_API_KEY || '',
-		},
+		apiKey: process.env.ARBISCAN_API_KEY || '',
 		customChains: [
 			{
 				network: 'arb-sepolia',
 				chainId: 421614,
 				urls: {
-					apiURL: 'https://api.etherscan.io/v2/api?chainid=421614',
+					apiURL: 'https://api.etherscan.io/v2/api',
 					browserURL: 'https://sepolia.arbiscan.io',
 				},
 			},
